@@ -1,0 +1,101 @@
+######Please note this entire setup and testing is done on ubuntu instance.
+
+#### installing docker
+sudo apt update
+sudo apt install apt-transport-https ca-certificates curl software-properties-common
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+sudo apt update
+sudo apt install docker-ce docker-ce-cli containerd.io
+sudo systemctl status docker
+sudo usermod -aG docker ${USER}
+
+####log off and re-login
+
+#####Installing Docker Compose
+
+sudo curl -L "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+sudo chmod +x /usr/local/bin/docker-compose
+docker-compose --version
+
+
+####Install git
+sudo apt update 
+sudo apt install git
+
+### unzip installation
+sudo apt install unzip
+
+#### AWS Cli installation
+curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+unzip awscliv2.zip
+sudo ./aws/install
+aws –version
+
+####run AWS Configure to setup default profile
+AWS configure
+
+#### install uv and uvx
+curl -LsSf https://astral.sh/uv/install.sh | sh
+source $HOME/.local/bin/env
+
+
+###### Langfuse docer setup
+git clone https://github.com/langfuse/langfuse.git
+cd langfuse
+docker-compose up -d
+
+
+#######How to install Q
+
+wget https://desktop-release.q.us-east-1.amazonaws.com/latest/amazon-q.deb
+sudo apt install ./amazon-q.deb
+
+
+###### Folder where we configure the proxies
+mkdir demo
+cd demo
+uv venv --python 3.12
+source .venv/bin/activate
+
+
+
+use the traced MCP server for cost queries
+##################################################################33
+#### configuring mcp server
+mkdir -p ~/.aws/amazonq 
+nano ~/.aws/amazonq/mcp.json
+
+Latest MCP settings
+
+{
+  "mcpServers": {
+    "aws-cost-traced":{
+      "command": "/home/ubuntu/demo/.venv/bin/python3",
+      "args": ["/home/ubuntu/demo/aws-cost-traced-working.py"],
+      "env": {
+               "LANGFUSE_PUBLIC_KEY": "pk-lf-************************************",
+               "LANGFUSE_SECRET_KEY": "sk-lf-************************************",
+               "LANGFUSE_HOST": "http://0.0.0.0:3000",
+               "AWS_REGION": "us-east-1"
+       },
+      "disabled": false,
+      "autoApprove": []
+    },
+    "awslabs.aws-pricing-mcp-server": {
+      "command": "uvx",
+      "args": [
+         "awslabs.aws-pricing-mcp-server@latest"
+      ],
+      "env": {
+        "FASTMCP_LOG_LEVEL": "ERROR",
+        "AWS_PROFILE": "default",
+        "AWS_REGION": "us-east-1"
+      },
+      "disabled": false,
+      "autoApprove": []
+    }
+
+  }
+}
+

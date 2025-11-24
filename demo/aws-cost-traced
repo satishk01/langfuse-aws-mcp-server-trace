@@ -1,0 +1,4 @@
+#!/bin/bash
+cd /home/ubuntu/demo
+source .venv/bin/activate
+exec python3 aws-cost-traced-working.py "$@"

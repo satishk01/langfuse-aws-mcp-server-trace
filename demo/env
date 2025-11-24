@@ -1,0 +1,5 @@
+LANGFUSE_PUBLIC_KEY="pk-lf-************************************"
+LANGFUSE_SECRET_KEY="sk-lf-************************************"
+LANGFUSE_HOST="http://0.0.0.0:3000"
+AWS_REGION=us-east-1
+
